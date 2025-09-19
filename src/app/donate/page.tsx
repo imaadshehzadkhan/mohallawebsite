@@ -1,5 +1,3 @@
-import Navbar from "@/components/Navbar";
-import ModernFooter from "@/components/ModernFooter";
 import DonateForm from "@/components/donate/DonateForm";
 import { Metadata } from "next";
 
@@ -10,12 +8,8 @@ export const metadata: Metadata = {
 
 export default function DonatePage() {
   return (
-    <main className="min-h-screen bg-white">
-      <Navbar />
-      <div className="pt-20 pb-10 bg-white">
-        <DonateForm />
-      </div>
-      <ModernFooter />
-    </main>
+    <div className="pt-20 pb-10 bg-white">
+      <DonateForm />
+    </div>
   );
-} 
+}

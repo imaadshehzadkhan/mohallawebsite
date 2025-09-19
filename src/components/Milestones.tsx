@@ -102,29 +102,6 @@ const Milestones = () => {
           transition={{ duration: 0.7 }}
           className="max-w-3xl mx-auto text-center mb-16 sm:mb-20 md:mb-24"
         >
-          <motion.div 
-            initial={{ scale: 0 }}
-            animate={isInView ? { scale: 1 } : { scale: 0 }}
-            transition={{ duration: 0.5, type: "spring", stiffness: 200 }}
-            className="inline-block mb-4"
-          >
-            <div className="flex items-center justify-center space-x-2">
-              <motion.div 
-                initial={{ width: 0 }}
-                animate={isInView ? { width: "2rem" } : { width: 0 }}
-                transition={{ duration: 0.7, delay: 0.3 }}
-                className="h-1 bg-gradient-to-r from-[#4e73df] to-[#FF7846] rounded-full"
-              />
-              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-[#4e73df] to-[#FF7846] transform rotate-45" />
-              <motion.div 
-                initial={{ width: 0 }}
-                animate={isInView ? { width: "2rem" } : { width: 0 }}
-                transition={{ duration: 0.7, delay: 0.3 }}
-                className="h-1 bg-gradient-to-r from-[#FF7846] to-[#4e73df] rounded-full"
-              />
-            </div>
-          </motion.div>
-          
           <motion.h2 
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
@@ -133,30 +110,7 @@ const Milestones = () => {
           >
             Our <span className="text-[#4e73df] relative inline-block">
               Milestones
-              <motion.div
-                initial={{ width: 0 }}
-                animate={isInView ? { width: "100%" } : { width: 0 }}
-                transition={{ duration: 0.7, delay: 0.5 }}
-                className="absolute -bottom-1 left-0 h-1 bg-gradient-to-r from-[#FF7846] via-[#4e73df] to-[#FF7846] rounded-full"
-              />
             </span>
-            
-            {/* Decorative dots */}
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={isInView ? { scale: 1 } : { scale: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
-              className="absolute -right-6 -top-6 w-12 h-12 opacity-20"
-            >
-              <div className="grid grid-cols-3 gap-1">
-                {[...Array(9)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="w-1 h-1 rounded-full bg-[#4e73df]"
-                  />
-                ))}
-              </div>
-            </motion.div>
           </motion.h2>
           
           <motion.p 
@@ -166,20 +120,6 @@ const Milestones = () => {
             className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed px-4 relative"
           >
             We're proud of the impact we've made in our communities, transforming lives through education.
-            
-            {/* Decorative line */}
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={isInView ? { scale: 1 } : { scale: 0 }}
-              transition={{ duration: 0.5, delay: 0.7 }}
-              className="absolute -left-8 top-1/2 transform -translate-y-1/2 w-6 h-px bg-gradient-to-r from-[#4e73df] to-transparent"
-            />
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={isInView ? { scale: 1 } : { scale: 0 }}
-              transition={{ duration: 0.5, delay: 0.7 }}
-              className="absolute -right-8 top-1/2 transform -translate-y-1/2 w-6 h-px bg-gradient-to-l from-[#4e73df] to-transparent"
-            />
           </motion.p>
         </motion.div>
 

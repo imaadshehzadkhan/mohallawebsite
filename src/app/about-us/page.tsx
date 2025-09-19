@@ -1,5 +1,3 @@
-import Navbar from "@/components/Navbar";
-import ModernFooter from "@/components/ModernFooter";
 import WhoWeAre from "@/components/about/WhoWeAre";
 import Timeline from "@/components/about/Timeline";
 import TeamMembers from "@/components/about/TeamMembers";
@@ -12,14 +10,10 @@ export const metadata: Metadata = {
 
 export default function AboutUs() {
   return (
-    <main className="min-h-screen bg-white">
-      <Navbar />
-      <div className="pt-20 pb-10 bg-white">
-        <WhoWeAre />
-        <Timeline />
-        <TeamMembers />
-      </div>
-      <ModernFooter />
-    </main>
+    <div className="pt-20 pb-10 bg-white">
+      <WhoWeAre />
+      <Timeline />
+      <TeamMembers />
+    </div>
   );
-} 
+}

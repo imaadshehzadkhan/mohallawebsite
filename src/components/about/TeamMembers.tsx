@@ -1,163 +1,260 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useInView } from "framer-motion";
+import Image from "next/image";
 
 // Define team member data structure
 interface TeamMember {
   name: string;
   role: string;
   center?: string;
+  image: string;
   color?: 'cream' | 'mint' | 'blue' | 'purple' | 'yellow';
 }
-
-interface TeamCategory {
-  title: string;
-  color: string;
-  positions: TeamMember[];
-}
-
-const colorClasses: Record<string, string> = {
-  cream: 'bg-[#FFF5E9] border-[#FFE0B2]',
-  mint: 'bg-[#E8F5E9] border-[#C8E6C9]',
-  blue: 'bg-[#E3F2FD] border-[#BBDEFB]',
-  purple: 'bg-[#F3E5F5] border-[#E1BEE7]',
-  yellow: 'bg-[#FFFDE7] border-[#FFF9C4]',
-};
 
 const TeamMembers = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.2 });
-  const [activeTab, setActiveTab] = useState<number>(0);
 
-  // Team data organized by categories with positions
-  const teamCategories: TeamCategory[] = [
-    {
-      title: "LEADERSHIP",
-      color: "#0EA5E9",
-      positions: [
-        { name: "Salabh Gupta", role: "Director / Founder · Remote", color: "blue" },
-        { name: "Vinod Gupta", role: "Director · Guna", color: "blue" },
-        { name: "Tusdeeq Sofi", role: "Co‑Founder · Remote", color: "blue" },
-      ],
+  // All team members with actual images and placeholders
+  const allTeamMembers: TeamMember[] = [
+    { 
+      name: "Salabh Gupta", 
+      role: "Director / Founder", 
+      center: "Remote", 
+      image: "/images/salabhimg.jpg",
+      color: "blue" 
     },
-    {
-      title: "TEACHING & PROGRAMS",
-      color: "#4B6BFB",
-      positions: [
-        { name: "Bharat Parihar", role: "Teacher & Project Manager · Dhondayi", color: "cream" },
-        { name: "Suresh Parihar", role: "Teacher · Dhondayi", color: "cream" },
-        { name: "Bharti Parihar", role: "Assistant Teacher · Dhondayi", color: "mint" },
-      ],
+    { 
+      name: "Vinod Gupta", 
+      role: "Director", 
+      center: "Guna", 
+      image: "/images/vinodimg.jpg",
+      color: "blue" 
     },
-    {
-      title: "FINANCE & TRANSVERSAL",
-      color: "#F59E0B",
-      positions: [
-        { name: "Suraj K George", role: "Finance & Transversal Head · Remote", color: "mint" },
-      ],
+    { 
+      name: "Tusdeeq Sofi", 
+      role: "Co‑Founder", 
+      center: "Remote", 
+      image: "/images/tusdeeq.jpg",
+      color: "blue" 
     },
-    {
-      title: "VOLUNTEER",
-      color: "#10B981",
-      positions: [
-        { name: "Aditya Gupta", role: "Volunteer · Remote" },
-      ],
+    { 
+      name: "Bharat Parihar", 
+      role: "Teacher & Project Manager", 
+      center: "Dhondayi", 
+      image: "/images/bharatimg.jpg",
+      color: "cream" 
     },
-    {
-      title: "INTERNS",
-      color: "#EC4899",
-      positions: [
-        { name: "Asmi Goel", role: "Intern · Remote" },
-      ],
+    { 
+      name: "Suresh Parihar", 
+      role: "Teacher", 
+      center: "Dhondayi", 
+      image: "/images/sureshimg.jpg",
+      color: "cream" 
+    },
+    { 
+      name: "Bharti Parihar", 
+      role: "Assistant Teacher", 
+      center: "Dhondayi", 
+      image: "/images/bharatiimg.jpg",
+      color: "mint" 
+    },
+    { 
+      name: "Suraj K George", 
+      role: "Finance & Transversal Head", 
+      center: "Remote", 
+      image: "/images/surajimg.jpg",
+      color: "mint" 
+    },
+    { 
+      name: "Aditya Gupta", 
+      role: "Volunteer", 
+      center: "Remote", 
+      image: "/images/adityaimg.jpg",
+      color: "purple" 
+    },
+    { 
+      name: "Asmi Goel", 
+      role: "Intern", 
+      center: "Remote", 
+      image: "/images/asmiimg.jpg",
+      color: "yellow" 
     },
   ];
 
+  const colorClasses: Record<string, { bg: string; border: string; accent: string; shadow: string }> = {
+    cream: { 
+      bg: 'bg-gradient-to-br from-orange-50 via-white to-orange-100', 
+      border: 'border-orange-200', 
+      accent: 'text-orange-600',
+      shadow: 'shadow-orange-100'
+    },
+    mint: { 
+      bg: 'bg-gradient-to-br from-emerald-50 via-white to-emerald-100', 
+      border: 'border-emerald-200', 
+      accent: 'text-emerald-600',
+      shadow: 'shadow-emerald-100'
+    },
+    blue: { 
+      bg: 'bg-gradient-to-br from-blue-50 via-white to-blue-100', 
+      border: 'border-blue-200', 
+      accent: 'text-blue-600',
+      shadow: 'shadow-blue-100'
+    },
+    purple: { 
+      bg: 'bg-gradient-to-br from-purple-50 via-white to-purple-100', 
+      border: 'border-purple-200', 
+      accent: 'text-purple-600',
+      shadow: 'shadow-purple-100'
+    },
+    yellow: { 
+      bg: 'bg-gradient-to-br from-amber-50 via-white to-amber-100', 
+      border: 'border-amber-200', 
+      accent: 'text-amber-600',
+      shadow: 'shadow-amber-100'
+    },
+  };
+
   return (
-    <section ref={ref} className="py-16 md:py-24 overflow-hidden relative bg-[#FAFAFA]">
+    <section ref={ref} className="py-20 md:py-28 overflow-hidden relative bg-gradient-to-br from-gray-50 to-white">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-        {/* Simple Clean Heading */}
-        <div className="text-center mb-12">
-          <span className="text-blue-600 font-medium mb-4 block">
-            Our Team
-          </span>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
-            Meet The Team
-          </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto">
-            Dedicated professionals working together to make a difference in education
-          </p>
+        {/* Clean Bold Heading */}
+        <div className="text-center mb-16">
+          <motion.h2 
+            initial={{ opacity: 0, y: 30 }}
+            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6"
+          >
+            Meet Our Team
+          </motion.h2>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+            transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
+            className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed"
+          >
+            Passionate educators and leaders dedicated to transforming lives through quality education
+          </motion.p>
         </div>
 
-        {/* Modern Tab Navigation */}
-        <div className="flex justify-center mb-12">
-          <div className="inline-flex flex-wrap justify-center gap-2 bg-white rounded-full p-2 shadow-sm">
-            {teamCategories.map((category, index) => (
-              <button
-                key={index}
-                onClick={() => setActiveTab(index)}
-                className={`
-                  px-6 py-2 rounded-full text-sm font-medium transition-all duration-200
-                  ${activeTab === index 
-                    ? 'bg-blue-600 text-white' 
-                    : 'text-gray-600 hover:bg-gray-50'}
-                `}
-              >
-                {category.title}
-              </button>
-            ))}
+        {/* Horizontal Scrollable Cards */}
+        <div className="relative">
+          <div className="overflow-x-auto pb-6 scrollbar-hide">
+            <div className="flex gap-6 min-w-max px-4">
+              {allTeamMembers.map((member, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 60, scale: 0.9 }}
+                  animate={isInView ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 60, scale: 0.9 }}
+                  transition={{ 
+                    duration: 0.7, 
+                    delay: index * 0.15,
+                    ease: "easeOut"
+                  }}
+                  whileHover={{ 
+                    y: -12,
+                    scale: 1.03,
+                    transition: { duration: 0.4, ease: "easeOut" }
+                  }}
+                  className="group cursor-pointer flex-shrink-0 w-80"
+                >
+                  <div 
+                    className={`
+                      relative overflow-hidden rounded-3xl border-2 shadow-xl hover:shadow-2xl transition-all duration-500
+                      ${member.color ? colorClasses[member.color].bg : 'bg-gradient-to-br from-gray-50 via-white to-gray-100'}
+                      ${member.color ? colorClasses[member.color].border : 'border-gray-200'}
+                      ${member.color ? colorClasses[member.color].shadow : 'shadow-gray-100'}
+                      hover:border-opacity-70 backdrop-blur-sm group-hover:shadow-3xl
+                    `}
+                  >
+                    {/* Decorative Background Elements */}
+                    <div className="absolute top-0 right-0 w-32 h-32 opacity-20 overflow-hidden">
+                      <div className="absolute -top-4 -right-4 w-24 h-24 rounded-full bg-white/40 transform rotate-45 group-hover:scale-110 transition-transform duration-500"></div>
+                      <div className="absolute top-8 right-8 w-16 h-16 rounded-full bg-white/30 transform -rotate-12 group-hover:rotate-12 transition-transform duration-500"></div>
+                    </div>
+                    
+                    <div className="relative z-10 p-8 text-center">
+                      {/* Professional Image */}
+                      <div className="relative w-full h-48 mx-auto mb-6 rounded-2xl overflow-hidden shadow-lg group-hover:shadow-xl transition-shadow duration-300">
+                        <Image
+                          src={member.image}
+                          alt={member.name}
+                          fill
+                          className="object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+                        />
+                        {/* Color indicator dot */}
+                        <div className={`absolute top-4 right-4 w-6 h-6 rounded-full border-3 border-white shadow-md ${member.color ? colorClasses[member.color].accent.replace('text-', 'bg-') : 'bg-gray-400'}`}></div>
+                      </div>
+                      
+                      {/* Name */}
+                      <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-gray-800 transition-colors leading-tight">
+                        {member.name}
+                      </h3>
+                      
+                      {/* Role */}
+                      <p className={`text-sm font-semibold mb-4 leading-relaxed ${member.color ? colorClasses[member.color].accent : 'text-gray-600'}`}>
+                        {member.role}
+                      </p>
+                      
+                      {/* Center Location */}
+                      {member.center && (
+                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/70 backdrop-blur-sm shadow-sm group-hover:bg-white/90 transition-all duration-300">
+                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-gray-500">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 0115 0z" />
+                          </svg>
+                          <span className="text-sm text-gray-700 font-medium">{member.center}</span>
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* Hover Effect Overlay */}
+                    <div className="absolute inset-0 rounded-3xl bg-gradient-to-t from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    
+                    {/* Subtle Border Glow */}
+                    <div className="absolute inset-0 rounded-3xl border-2 border-white/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+          
+          {/* Scroll Indicators */}
+          <div className="flex justify-center mt-6 gap-2">
+            <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-white/80 backdrop-blur-sm shadow-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-gray-500">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+              </svg>
+              <span className="text-xs text-gray-600 font-medium">Scroll to see all members</span>
+            </div>
           </div>
         </div>
 
-        {/* Clean Position Cards Grid */}
-        <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm">
-          {teamCategories.map((category, categoryIndex) => (
-            <motion.div
-              key={categoryIndex}
-              initial={{ opacity: 0 }}
-              animate={activeTab === categoryIndex ? { opacity: 1 } : { opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className={`${activeTab === categoryIndex ? 'block' : 'hidden'}`}
-            >
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-6">
-                {category.positions.map((position, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: index * 0.1 }}
-                  >
-                    <div 
-                      className={`
-                        group relative flex items-center gap-4 p-6 rounded-2xl border transition-all duration-200
-                        ${position.color ? colorClasses[position.color] : 'bg-gray-50 border-gray-200'}
-                        hover:shadow-md hover:-translate-y-0.5
-                      `}
-                    >
-                      <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-sm border border-gray-100">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 text-gray-600">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                        </svg>
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="text-lg font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
-                          {position.name}
-                        </h3>
-                        <p className="text-sm text-gray-600 mt-0.5">
-                          {position.role}
-                        </p>
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-          ))}
-        </div>
+        {/* Optional: Add more team members message */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+          transition={{ duration: 0.8, delay: 0.8 }}
+          className="text-center mt-16"
+        >
+          <p className="text-lg text-gray-600 font-medium">
+            Our dedicated team continues to grow as we expand our mission
+          </p>
+        </motion.div>
       </div>
+      
+      <style jsx global>{`
+        .shadow-3xl {
+          box-shadow: 0 35px 60px -12px rgba(0, 0, 0, 0.15);
+        }
+      `}</style>
     </section>
   );
 };
 
-export default TeamMembers; 
+export default TeamMembers;

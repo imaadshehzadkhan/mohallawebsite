@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { FiInstagram, FiLinkedin } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
@@ -10,6 +10,7 @@ import { FaWhatsapp } from "react-icons/fa";
 const ModernFooter = () => {
   const currentYear = new Date().getFullYear();
   const [hoveredLink, setHoveredLink] = useState<string | null>(null);
+  const router = useRouter();
   
   const containerVariants = {
     hidden: { opacity: 0, y: 20 },
@@ -33,22 +34,28 @@ const ModernFooter = () => {
     {
       title: "About",
       links: [
-        { name: "Our Story", href: "/about" },
+        { name: "Our Story", href: "/about-us" },
         { name: "Centers", href: "/centers" },
-        { name: "Impact", href: "/impact" },
-        { name: "Team", href: "/team" }
+        { name: "Impact", href: "/about-us" },
+        { name: "Team", href: "/about-us" }
       ]
     },
     {
       title: "Support",
       links: [
         { name: "Donate", href: "/donate" },
-        { name: "Volunteer", href: "/get-involved?type=volunteer" },
-        { name: "Collaborate", href: "/get-involved?type=collaboration" },
-        { name: "Jobs/Internship", href: "/get-involved?type=jobs" }
+        { name: "Volunteer", href: "/get-involved" },
+        { name: "Collaborate", href: "/get-involved" },
+        { name: "Jobs/Internship", href: "/get-involved" }
       ]
     }
   ];
+
+  const handleNavigation = (href: string) => {
+    // Dispatch custom event to sync with navbar
+    window.dispatchEvent(new CustomEvent('customNavigation', { detail: { path: href } }));
+    router.push(href);
+  };
   
   return (
     <footer className="bg-white relative overflow-hidden">
@@ -84,7 +91,10 @@ const ModernFooter = () => {
               variants={itemVariants}
               className="md:col-span-4"
             >
-              <Link href="/" className="logo-container group flex items-center gap-3 mb-4">
+              <button 
+                onClick={() => handleNavigation("/")}
+                className="logo-container group flex items-center gap-3 mb-4"
+              >
                 <motion.div 
                   className="relative w-16 h-16"
                   whileHover={{ scale: 1.05 }}
@@ -107,7 +117,7 @@ const ModernFooter = () => {
                     Empowering through education
                   </span>
                 </div>
-              </Link>
+              </button>
               
               <p className="text-gray-600 text-sm leading-relaxed mb-4">
                 A government registered NGO, empowering children through quality education and creating brighter futures. Join us in our mission!
@@ -154,8 +164,8 @@ const ModernFooter = () => {
                     <ul className="space-y-2">
                       {section.links.map((link, linkIdx) => (
                         <li key={linkIdx}>
-                          <Link 
-                            href={link.href} 
+                          <button 
+                            onClick={() => handleNavigation(link.href)}
                             className="text-gray-600 hover:text-[var(--primary)] transition-colors text-sm group flex items-center"
                             onMouseEnter={() => setHoveredLink(`${section.title}-${link.name}`)}
                             onMouseLeave={() => setHoveredLink(null)}
@@ -178,7 +188,7 @@ const ModernFooter = () => {
                               </svg>
                             </motion.span>
                             {link.name}
-                          </Link>
+                          </button>
                         </li>
                       ))}
                     </ul>
@@ -245,7 +255,7 @@ const ModernFooter = () => {
           >
             <div className="flex flex-col md:flex-row justify-between items-center gap-2 text-center md:text-left">
               <p className="text-xs text-gray-500">
-                © {currentYear} Mohalla Paatshala Foundation. All rights reserved.
+                {currentYear} Mohalla Paatshala Foundation. All rights reserved.
               </p>
               
               <p className="text-xs text-gray-500">
@@ -253,12 +263,18 @@ const ModernFooter = () => {
               </p>
               
               <div className="flex space-x-4 text-xs">
-                <Link href="/privacy" className="text-gray-500 hover:text-[var(--primary)] transition-colors">
+                <button 
+                  onClick={() => handleNavigation("/privacy")}
+                  className="text-gray-500 hover:text-[var(--primary)] transition-colors"
+                >
                   Privacy Policy
-                </Link>
-                <Link href="/terms" className="text-gray-500 hover:text-[var(--primary)] transition-colors">
+                </button>
+                <button 
+                  onClick={() => handleNavigation("/terms")}
+                  className="text-gray-500 hover:text-[var(--primary)] transition-colors"
+                >
                   Terms of Service
-                </Link>
+                </button>
               </div>
             </div>
             

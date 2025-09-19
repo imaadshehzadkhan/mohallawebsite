@@ -3,65 +3,47 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiMenu, FiX } from "react-icons/fi";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
+  const [currentPath, setCurrentPath] = useState("/");
+  const router = useRouter();
 
   useEffect(() => {
+    // Set initial path
+    setCurrentPath(window.location.pathname);
+
     const handleScroll = () => {
       if (window.scrollY > 10) {
         setIsScrolled(true);
       } else {
         setIsScrolled(false);
       }
-      
-      // Update active section based on scroll position or pathname
-      const pathname = window.location.pathname;
-      
-      // If we're on the homepage
-      if (pathname === '/' || pathname === '') {
-        const sections = ["home", "center", "get-involved", "donate"];
-        for (const section of sections) {
-          const element = document.getElementById(section);
-          if (element) {
-            const rect = element.getBoundingClientRect();
-            if (rect.top <= 100 && rect.bottom >= 100) {
-              setActiveSection(section);
-              break;
-            }
-          }
-        }
-      } else if (pathname === '/about-us') {
-        setActiveSection('about-us');
-      } else if (pathname === '/centers') {
-        setActiveSection('centers');
-      } else if (pathname === '/get-involved') {
-        setActiveSection('get-involved');
-      } else if (pathname === '/donate') {
-        setActiveSection('donate');
-      }
     };
 
-    // Set initial active section based on pathname
-    const pathname = window.location.pathname;
-    if (pathname === '/about-us') {
-      setActiveSection('about-us');
-    } else if (pathname === '/centers') {
-      setActiveSection('centers');
-    } else if (pathname === '/get-involved') {
-      setActiveSection('get-involved');
-    } else if (pathname === '/donate') {
-      setActiveSection('donate');
-    } else if (pathname === '/' || pathname === '') {
-      setActiveSection('home');
-    }
+    // Listen for route changes
+    const handleRouteChange = () => {
+      setCurrentPath(window.location.pathname);
+    };
+
+    // Listen for custom navigation events from footer
+    const handleCustomNavigation = (event: CustomEvent) => {
+      setCurrentPath(event.detail.path);
+    };
 
     window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("popstate", handleRouteChange);
+    window.addEventListener("customNavigation", handleCustomNavigation as EventListener);
+    
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("popstate", handleRouteChange);
+      window.removeEventListener("customNavigation", handleCustomNavigation as EventListener);
+    };
   }, []);
 
   const navItems = [
@@ -70,6 +52,17 @@ const Navbar = () => {
     { name: "CENTERS", href: "/centers" },
     { name: "GET INVOLVED", href: "/get-involved" },
   ];
+
+  const isActive = (href: string) => {
+    return currentPath === href;
+  };
+
+  const handleNavClick = (href: string) => {
+    setCurrentPath(href);
+    // Dispatch custom event to sync with footer
+    window.dispatchEvent(new CustomEvent('customNavigation', { detail: { path: href } }));
+    router.push(href);
+  };
 
   // Animation variants
   const navbarVariants = {
@@ -125,7 +118,7 @@ const Navbar = () => {
         className={`fixed top-0 left-0 right-0 z-50 ${isScrolled ? 'bg-[var(--primary)]/95' : 'bg-[var(--primary)]'} shadow-lg backdrop-blur-sm ${isScrolled ? 'py-2' : 'py-2'} transition-all duration-300`}
       >
         <div className="container-custom flex justify-between items-center">
-          <Link href="/" className="logo-container group">
+          <Link href="/" className="logo-container group" onClick={() => handleNavClick("/")}>
             <motion.div 
               variants={logoVariants}
               initial="normal"
@@ -175,21 +168,26 @@ const Navbar = () => {
                   whileHover="hover"
                   whileTap={{ scale: 0.95 }}
                 >
-                  <Link 
-                    href={item.href}
-                    className={`font-medium text-sm tracking-wider px-2 py-1.5 rounded-md ${
-                      (item.href.startsWith('#') && activeSection === item.href.substring(1)) ||
-                      (item.href.startsWith('/') && activeSection === item.href.substring(1) || item.href === '/' && activeSection === 'home')
-                        ? "text-white font-bold bg-white/10" 
-                        : "text-white/80 hover:text-white hover:bg-white/5"
-                    } transition-all transform duration-200 block`}
-                    onClick={() => {
-                      const section = item.href.startsWith('#') ? item.href.substring(1) : item.href.substring(1) || 'home';
-                      setActiveSection(section);
-                    }}
+                  <button 
+                    onClick={() => handleNavClick(item.href)}
+                    className={`relative font-medium text-sm tracking-wider px-4 py-2 rounded-lg transition-all duration-300 ${
+                      isActive(item.href) 
+                        ? "text-white font-semibold" 
+                        : "text-white/80 hover:text-white hover:bg-white/10"
+                    }`}
                   >
                     {item.name}
-                  </Link>
+                    {/* Simple active indicator - clean underline */}
+                    {isActive(item.href) && (
+                      <motion.div
+                        layoutId="activeNavTab"
+                        className="absolute -bottom-1 left-0 right-0 h-0.5 bg-white rounded-full"
+                        initial={{ opacity: 0, scaleX: 0 }}
+                        animate={{ opacity: 1, scaleX: 1 }}
+                        transition={{ duration: 0.3, ease: "easeOut" }}
+                      />
+                    )}
+                  </button>
                 </motion.div>
               </motion.div>
             ))}
@@ -217,15 +215,15 @@ const Navbar = () => {
                   }}
                   className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent rounded-full pointer-events-none"
                 />
-                <Link 
-                  href="/donate" 
+                <button 
+                  onClick={() => handleNavClick("/donate")}
                   className="bg-[var(--secondary)] text-white px-4 py-1.5 rounded-full text-sm font-medium hover:bg-[var(--secondary-dark)] transition-all flex items-center shadow-lg hover:shadow-xl transform duration-200 ml-2 relative z-10"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 mr-1.5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
                   </svg>
                   DONATE
-                </Link>
+                </button>
               </motion.div>
             </motion.div>
           </div>
@@ -301,17 +299,28 @@ const Navbar = () => {
                       }}
                       whileTap={{ scale: 0.95 }}
                   >
-                    <Link
-                      href={item.href}
-                        className="text-white text-lg font-bold py-2 px-4 block rounded-lg transition-all"
+                    <button
                       onClick={() => {
+                        handleNavClick(item.href);
                         setIsMobileMenuOpen(false);
-                        const section = item.href.startsWith('#') ? item.href.substring(1) : item.href.substring(1) || 'home';
-                        setActiveSection(section);
                       }}
+                      className={`relative text-white text-lg font-bold py-3 px-4 block rounded-lg transition-all duration-300 w-full text-left ${
+                        isActive(item.href) 
+                          ? "font-bold" 
+                          : "hover:bg-white/10"
+                      }`}
                     >
                       {item.name}
-                    </Link>
+                      {/* Simple mobile active indicator */}
+                      {isActive(item.href) && (
+                        <motion.div
+                          className="absolute left-0 top-1/2 transform -translate-y-1/2 w-1 h-8 bg-white rounded-r-full"
+                          initial={{ opacity: 0, scaleY: 0 }}
+                          animate={{ opacity: 1, scaleY: 1 }}
+                          transition={{ duration: 0.3, ease: "easeOut" }}
+                        />
+                      )}
+                    </button>
                     </motion.div>
                   </motion.div>
                 ))}
@@ -340,10 +349,12 @@ const Navbar = () => {
                     }}
                     className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
                   />
-                <Link
-                  href="/donate"
+                <button
+                  onClick={() => {
+                    handleNavClick("/donate");
+                    setIsMobileMenuOpen(false);
+                  }}
                     className="bg-[var(--secondary)] w-full text-center flex items-center justify-center gap-2 py-3 text-white text-base font-medium rounded-lg shadow-lg hover:bg-[var(--secondary-dark)] transition-all duration-300 relative z-10"
-                  onClick={() => setIsMobileMenuOpen(false)}
                 >
                     <motion.svg 
                       animate={{
@@ -364,7 +375,7 @@ const Navbar = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
                     </motion.svg>
                   DONATE NOW
-                </Link>
+                </button>
                 </motion.div>
               </motion.div>
               
@@ -384,7 +395,7 @@ const Navbar = () => {
                       repeat: Infinity 
                     }}
                   >
-                    © 2025 Mohalla Paatshala Foundation
+                    2025 Mohalla Paatshala Foundation
                   </motion.p>
                   <motion.p 
                     animate={{ 
@@ -409,4 +420,4 @@ const Navbar = () => {
   );
 };
 
-export default Navbar; 
+export default Navbar;
